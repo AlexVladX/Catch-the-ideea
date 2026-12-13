@@ -15,18 +15,6 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<section class="auth" id="auth" hidden>
-  <h1>Atelier de idei</h1>
-  <p>Prinde ideile pe loc și transformă-le în pași cu termene.</p>
-  <form id="authForm" class="group">
-    <div class="field"><label for="authEmail">Email</label><input type="email" id="authEmail" autocomplete="email" required></div>
-    <div class="field" id="passField"><label for="authPass">Parolă</label><input type="password" id="authPass" autocomplete="current-password" minlength="8"></div>
-    <button class="btn" id="authSubmit" type="submit">Intră în cont</button>
-    <p class="hint" id="authMsg" role="status"></p>
-  </form>
-  <div class="quick"><button type="button" id="authMode">Nu am cont</button><button type="button" id="authForgot">Am uitat parola</button></div>
-</section>
-
 <main class="wrap" id="app" hidden>
   <header class="top">
     <div><h1>Atelier de idei</h1><p id="today"></p></div>
@@ -58,9 +46,11 @@
     <button class="btn" id="reviewDone" type="button">Am terminat revizuirea</button>
     <div class="group"><h2>Setări</h2>
       <div class="field"><label for="targetDate">Termenul meu principal</label><input type="date" id="targetDate"><span class="hint">Opțional. Apare ca numărătoare inversă sus.</span></div>
-      <div class="quick"><button type="button" id="exportBtn">Exportă ideile</button><button type="button" id="importBtn">Importă idei</button><button type="button" id="logoutBtn">Ieși din cont</button></div>
+      <div class="quick"><button type="button" id="exportBtn">Exportă ideile</button><button type="button" id="importBtn">Importă idei</button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <p class="hint" id="accountLine" style="margin:0"></p>
+      <p class="hint" style="margin:0">Ideile stau doar pe acest dispozitiv. Fă din când în când „Exportă ideile” ca să ai o copie de siguranță.</p>
+      <div class="field"><label for="groqKey">Cheia Groq pentru analiza AI</label><input type="password" id="groqKey" autocomplete="off" spellcheck="false"><span class="hint">O iei de pe console.groq.com. Rămâne salvată doar pe acest dispozitiv.</span></div>
+      <div class="quick"><button type="button" id="groqSave">Salvează cheia</button><button type="button" id="groqDel" hidden>Șterge cheia</button></div>
     </div>
   </section>
 </main>
@@ -77,8 +67,6 @@
   <button class="btn" id="sheetSave" type="button">Salvează</button>
 </div></div>
 <div class="toast" id="toast" hidden role="status"></div>
-<script src="vendor/supabase.js"></script>
-<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

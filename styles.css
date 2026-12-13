@@ -107,8 +107,6 @@ nav button[aria-current=page]{background:var(--sunken);color:var(--fg)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:var(--r);max-width:calc(100% - 32px);font-size:.92rem}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .16s ease-out}@keyframes up{from{transform:translateY(12px);opacity:.6}}}
 input[type=email],input[type=password]{width:100%;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:11px 12px;font-size:16px}
-.auth{max-width:420px;margin:0 auto;padding-block:48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
-.auth p{margin:0}
 .paste{display:grid;gap:8px}
 .two-stack{display:grid;gap:12px}
 .sheet-in{gap:12px}
