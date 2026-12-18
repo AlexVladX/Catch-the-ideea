@@ -134,6 +134,7 @@ function toast(m,undo){const t=$("toast");t.textContent=m;if(undo){const b=docum
 const IDEAS_KEY="atelier-ideas", META_KEY="atelier-meta", GROQ_KEY="atelier-groq-key", GROQ_MODEL="openai/gpt-oss-120b";
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+const rawGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"i"+Date.now().toString(36)+Math.random().toString(36).slice(2);
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),ms||12000))])}
 function failMsg(){return "Nu am putut salva pe acest dispozitiv. Poate e plină memoria browserului."}
@@ -145,7 +146,7 @@ async function saveSettings(patch){
 }
 /* O singură dată: preia ideile din copia locală a versiunii cu cont (Supabase), dacă există pe acest dispozitiv */
 function migrateOld(){
-  if(localStorage.getItem(IDEAS_KEY)!==null)return;
+  if(rawGet(IDEAS_KEY)!==null)return;
   const found={}; let oldMeta=null;
   try{
     for(let n=0;n<localStorage.length;n++){
@@ -160,7 +161,7 @@ function migrateOld(){
   }catch(_){}
   const list=Object.values(found);
   if(list.length){ideas=list;saveIdeas()}
-  if(oldMeta&&!localStorage.getItem(META_KEY)){meta=oldMeta;lsSet(META_KEY,meta)}
+  if(oldMeta&&!rawGet(META_KEY)){meta=oldMeta;lsSet(META_KEY,meta)}
 }
 
 /* Captură */
@@ -300,7 +301,7 @@ $("sheet").addEventListener("click",async e=>{
     draft.lastReviewed=today();dirty=true;closeSheet();toast("Revizuire notată.");
   }else if(b.id==="askAi"){
     if(!draft.title.trim()){toast("Scrie un titlu pentru idee.");return}
-    if(!localStorage.getItem(GROQ_KEY)){toast("Pune întâi cheia Groq la Revizuire > Setări.");return}
+    if(!rawGet(GROQ_KEY)){toast("Pune întâi cheia Groq la Revizuire > Setări.");return}
     b.disabled=true;b.textContent="Se analizează…";
     const sheetFor=draftId;
     try{
@@ -407,7 +408,7 @@ $("importFile").addEventListener("change",async e=>{
 });
 
 /* Cheia Groq: stă doar pe acest dispozitiv */
-function drawGroq(){const has=!!localStorage.getItem(GROQ_KEY);$("groqKey").value="";$("groqKey").placeholder=has?"Cheie salvată (scrie alta ca s-o schimbi)":"gsk_…";$("groqDel").hidden=!has}
+function drawGroq(){const has=!!rawGet(GROQ_KEY);$("groqKey").value="";$("groqKey").placeholder=has?"Cheie salvată (scrie alta ca s-o schimbi)":"gsk_…";$("groqDel").hidden=!has}
 $("groqSave").addEventListener("click",()=>{
   const v=$("groqKey").value.trim();
   if(!v){toast("Lipește cheia Groq în căsuță.");return}
@@ -440,7 +441,7 @@ Scara notelor, unde 5 este mereu favorabil:
 
 În reason scrii maximum două fraze, onest, cu principalul risc. În approach dai în 2-3 rânduri idei concrete despre cum ar putea fi abordată ideea: cu ce unghi să înceapă, cum ajunge la primii clienți și ce să evite. Poți propune acolo un test mic, dar el nu schimbă notele ideii. nextStep este o acțiune concretă de maximum 2 ore. test este un rezultat măsurabil. stopRule este o condiție clară de oprire. Pentru stage acum sau explorez, completează dueDate și decisionDate și lasă reviewDate gol. Pentru parcare, completează reviewDate și lasă celelalte date goale. Pentru renuntat, lasă toate datele goale.`}
 async function groqAnalyze(title,note){
-  const key=localStorage.getItem(GROQ_KEY)||"";
+  const key=rawGet(GROQ_KEY)||"";
   const r=await withTimeout(fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
     headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
     body:JSON.stringify({model:GROQ_MODEL,temperature:0.2,max_completion_tokens:2500,reasoning_effort:"medium",include_reasoning:false,
@@ -461,9 +462,15 @@ function drawTarget(){
 $("today").textContent=new Date().toLocaleDateString("ro-RO",{weekday:"long",day:"numeric",month:"long"});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 (function boot(){
-  migrateOld();
-  ideas=lsGet(IDEAS_KEY,[]);meta=lsGet(META_KEY,{});loaded=true;
   $("app").hidden=false;$("nav").hidden=false;
-  drawGroq();drawTarget();render();
+  try{migrateOld()}catch(_){}
+  ideas=lsGet(IDEAS_KEY,[]);meta=lsGet(META_KEY,{});loaded=true;
+  try{
+    localStorage.setItem("atelier-test","1");localStorage.removeItem("atelier-test");
+  }catch(_){
+    const b=$("status");b.hidden=false;b.textContent="Browserul blochează salvarea pe dispozitiv. Permite datele site-ului (cookie-uri / stocare) pentru această pagină, altfel ideile nu se păstrează.";
+  }
+  try{drawGroq()}catch(_){}
+  try{drawTarget();render()}catch(e){console.error(e)}
 })();
 })();
